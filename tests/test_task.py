@@ -308,3 +308,27 @@ def test_task_state_change_no_host_id():
     del body["info"]["children"]
     msg = TaskStateChangeV1(body=body)
     msg.validate()
+
+
+def test_task_state_change_xml_request():
+    body = deepcopy(BODY)
+    del body["info"]["children"]
+    body["info"]["request"] = (
+        "<?xml version='1.0'?>\\n"
+        "<methodCall>\\n"
+        "<methodName>buildArch</methodName>\\n"
+        "<params>\\n<param>\\n"
+        "<value><string>tasks/1597/153101597/stax2-api-4.3.0-1.fc46.src.rpm</string></value>\\n"
+        "</param>\\n<param>\\n"
+        "<value><int>146846</int></value>\\n"
+        "</param>\\n<param>\\n"
+        "<value><string>noarch</string></value>\\n"
+        "</param>\\n<param>\\n"
+        "<value><boolean>1</boolean></value>\\n"
+        "</param>\\n<param>\\n"
+        "<value><struct>\\n<member>\\n<name>repo_id</name>\\n<value><int>6717049</int></value>\\n</member>\\n</struct></value>\\n"
+        "</param>\\n</params>\\n"
+        "</methodCall>\\n"
+    )
+    msg = TaskStateChangeV1(body=body)
+    msg.validate()

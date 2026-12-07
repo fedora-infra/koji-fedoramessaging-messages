@@ -81,7 +81,7 @@ TASK_INFO = {
         },
         "request": {
             "description": "task request details",
-            "type": ["array"],
+            "type": ["array", "string"],
         },
         "result": TASK_RESULT,
         # Timestamps
