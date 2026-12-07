@@ -42,3 +42,35 @@ jobs:
   # upon upstream releases, perform COPR builds
   - job: copr_build
     trigger: release
+
+  # upon downstream changes, create a PR upstream with sync'd files from above
+  - job: sync_from_downstream
+    trigger: commit
+
+  # land upstream release in fedora dist-git - no builds
+  # https://packit.dev/docs/configuration/upstream/propose_downstream
+  - job: propose_downstream
+    trigger: release
+    dist_git_branches:
+      main:
+        fast_forward_merge_into:
+          - fedora-latest-stable
+
+  # create an srpm from upstream and submit a scratch build to koji
+  - job: upstream_koji_build
+    trigger: release
+
+  # downstream automation
+
+  # trigger a build in koji for a new dist-git commit
+  - job: koji_build
+    trigger: commit
+
+  # create a new update in bodhi for a successful koji build. directly related to `koji_build`
+  # https://packit.dev/docs/configuration/downstream/bodhi_update
+  - job: bodhi_update
+    trigger: commit
+    dist_git_branches:
+      # Don't create an update on Rawhide.
+      - fedora-latest-stable
+      - epel-10
