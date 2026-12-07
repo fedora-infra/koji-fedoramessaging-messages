@@ -130,7 +130,7 @@ TASK_INFO = {
             "items": {"$ref": "#task_info"},
         },
     },
-    "required": ["id", "method", "host_id", "arch", "result"],
+    "required": ["id", "method", "arch", "result"],
 }
 
 
