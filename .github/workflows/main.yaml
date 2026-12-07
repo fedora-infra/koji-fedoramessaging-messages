@@ -20,7 +20,7 @@ jobs:
 
       - name: Install dependencies
         run: |
-          dnf install -y krb5-devel
+          dnf install -y krb5-devel libffi-devel
           pip install poetry
 
       - name: Mark the working directory as safe for Git
