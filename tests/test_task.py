@@ -4,6 +4,8 @@
 
 from copy import deepcopy
 
+from fedora_messaging.message import DEBUG, INFO, WARNING
+
 from koji_fedoramessaging_messages.task import TaskStateChangeV1
 
 BODY = {
@@ -332,3 +334,21 @@ def test_task_state_change_xml_request():
     )
     msg = TaskStateChangeV1(body=body)
     msg.validate()
+
+
+def test_task_state_change_severity():
+    body = deepcopy(BODY)
+    msg = TaskStateChangeV1(body=body)
+    assert msg.severity == INFO
+    assert msg._headers["fedora_messaging_severity"] == INFO
+    body["method"] = "buildArch"
+    msg = TaskStateChangeV1(body=body)
+    assert msg.severity == DEBUG
+    assert msg._headers["fedora_messaging_severity"] == DEBUG
+
+
+def test_task_state_change_severity_override():
+    body = deepcopy(BODY)
+    body["method"] = "buildArch"
+    msg = TaskStateChangeV1(body=body, severity=WARNING)
+    assert msg.severity == WARNING

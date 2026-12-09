@@ -6,6 +6,8 @@
 
 import logging
 
+from fedora_messaging.message import DEBUG, INFO
+
 from .base import SCHEMA_URL, TASK_INFO, KojiFedoraMessagingMessage
 from .utilities import fill_task_template
 
@@ -16,6 +18,9 @@ class TaskStateChangeV1(KojiFedoraMessagingMessage):
     """This message is sent when a task state changes."""
 
     topic = "buildsys.task.state.change"
+
+    # Severity depends on the task method, see the property below
+    _severity = None
 
     body_schema = {
         "$id": f"{SCHEMA_URL}/v1/{topic}#",
@@ -78,6 +83,21 @@ class TaskStateChangeV1(KojiFedoraMessagingMessage):
             "instance",
         ],
     }
+
+    @property
+    def severity(self) -> int:
+        if self._severity is not None:
+            return self._severity
+        # The `buildArch` tasks are very numerous and not very interesting, not worth notifying
+        # users about.
+        # Don't use the self.method property here: this is called when the message is built,
+        # before validation, and a body missing the "method" key must fail in validate() with a
+        # proper validation error instead of raising KeyError on construction.
+        return DEBUG if self.body.get("method") == "buildArch" else INFO
+
+    @severity.setter
+    def severity(self, value: int) -> None:
+        self._severity = value
 
     @property
     def info(self) -> dict:
